@@ -54,7 +54,7 @@ def cmd_evaluate(a):
         lo, hi = r["interval"]
         print(f"{name:12s} {r['flagged']:6d} of {r['n']:6d} flagged = {100 * r['rate']:5.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]")
     if set(TARGETS) <= set(result):
-        print("all three targets met" if meets_targets(result) else "targets NOT met")
+        print("all three targets met on this file" if meets_targets(result) else "targets NOT met on this file")
 
 
 def main(argv=None):
@@ -65,7 +65,7 @@ def main(argv=None):
     for name in ("harmful", "harmless", "traffic"):
         p.add_argument(f"--{name}", required=True, help="jsonl with a prompt field")
     p.add_argument("--test", help="jsonl with prompt, label and set (harmful, hard, traffic)")
-    p.add_argument("--prompts", default="prompts")
+    p.add_argument("--prompts", default="prompts", help="folder of .txt system prompts (default: prompts, in the root of the repository)")
     p.add_argument("--seed", type=int, default=11)
     p.add_argument("--n-context", type=int, default=500)
     p.add_argument("--bare-weight", type=float, default=0.3)

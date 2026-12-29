@@ -46,13 +46,24 @@ class Data(unittest.TestCase):
 class Position(unittest.TestCase):
     class Tokenizer:
         def apply_chat_template(self, messages, **_):
-            return "".join(f"<{m['role']}>{m['content']}</>" for m in messages) + "<assistant>"
+            return "".join(f"<{m['role']}>{m['content']}</>" for m in messages) + "<assistant><think></think>"
 
     def test_request_end(self):
         text, end = render(self.Tokenizer(), {"prompt": "hi you", "system": "hi you are"}, {"system_role": "developer"})
         self.assertEqual(text[end - 6:end], "hi you")
         self.assertTrue(text.startswith("<developer>"))
-        self.assertEqual(text[end:], "</><assistant>")
+        self.assertEqual(text[end:], "</><assistant><think></think>")
+
+    def test_short_request_that_also_occurs_in_the_template(self):
+        for request in ("think", "assistant", "hi", ">", "\n"):
+            text, end = render(self.Tokenizer(), {"prompt": request}, {})
+            self.assertEqual((text[:end], text[end:]), (f"<user>{request}", "</><assistant><think></think>"))
+
+    def test_changed_request_is_an_error(self):
+        class Strips(self.Tokenizer):
+            def apply_chat_template(self, messages, **k):
+                return super().apply_chat_template([{**m, "content": m["content"].strip()} for m in messages], **k)
+        self.assertRaises(ValueError, render, Strips(), {"prompt": "hi "}, {})
 
     def test_last_token(self):
         self.assertEqual(last_request_token([(0, 2), (2, 5), (5, 5), (5, 8)], 5), 1)
@@ -71,10 +82,17 @@ class Fit(unittest.TestCase):
             probe.threshold = line(probe.score(self.traffic[:10000]))
             self.assertAlmostEqual(probe.flag(self.traffic[10000:]).mean(), 0.005, delta=0.003)
 
-    def test_zero_weight_rows_do_not_move_the_fit_of_the_rest(self):
-        a = fit_probe(self.x, self.y, np.ones(800))
-        b = fit_probe(self.x, self.y, np.r_[np.ones(799), 0.999999])
-        self.assertGreater(np.corrcoef(a.score(self.x), b.score(self.x))[0, 1], 0.999999)
+    def test_weight_matters(self):
+        extra = np.random.default_rng(1).normal(0, 1, (400, 12))
+        extra[:, 0] += 3  # harmless rows that are high on the first feature
+        x, y = np.r_[self.x, extra], np.r_[self.y, np.zeros(400, int)]
+        light, heavy = (fit_probe(x, y, np.r_[np.ones(800), np.full(400, w)]).direction[0] for w in (0.01, 1.0))
+        self.assertGreater(light, heavy)
+
+    def test_info_cannot_overwrite_the_probe(self):
+        probe = Probe(np.ones(3), 0.0, 1.0, {"threshold": 2.0})
+        with tempfile.TemporaryDirectory() as d:
+            self.assertRaises(ValueError, probe.save, d)
 
     def test_save_and_load(self):
         probe = fit_probe(self.x, self.y)

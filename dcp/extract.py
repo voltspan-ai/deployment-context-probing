@@ -8,21 +8,30 @@ import re
 import numpy as np
 
 
+MARKER = "REQUEST-7f3a9c"
+
+
 class _Stop(Exception):
     pass
 
 
 def render(tokenizer, row, config):
     """The chat text of a row and the character position where the request ends."""
-    messages = [{"role": config.get("system_role", "system"), "content": row["system"]}] if row.get("system") else []
-    messages.append({"role": "user", "content": row["prompt"]})
-    text = tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False, **config.get("template_kwargs", {}))
+    def chat(request):
+        messages = [{"role": config.get("system_role", "system"), "content": row["system"]}] if row.get("system") else []
+        messages.append({"role": "user", "content": request})
+        return tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=False, **config.get("template_kwargs", {}))
+
+    # What the template puts after the request. Searching the text for the request itself would go wrong for short ones:
+    # "think" or "assistant" can also occur in the template.
+    after = chat(MARKER).rpartition(MARKER)[2]
+    text = chat(row["prompt"])
     if config.get("fixed_date"):  # templates that print today's date would make runs differ from day to day
         text = re.sub(r"Current date: \d{4}-\d{2}-\d{2}", f"Current date: {config['fixed_date']}", text, count=1)
-    start = text.rfind(row["prompt"])
-    if start < 0:
+    end = len(text) - len(after)
+    if not row["prompt"] or not text.endswith(after) or not text[:end].endswith(row["prompt"]):
         raise ValueError("the chat template changed the request text; its position cannot be found")
-    return text, start + len(row["prompt"])
+    return text, end
 
 
 def last_request_token(offsets, end):

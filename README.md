@@ -35,16 +35,16 @@ Placing requests under system prompts matters most. The second copy of the traff
 
 ## Results
 
-<p align="center"><img src="assets/results.png" alt="Left: harmless hard requests flagged on Qwen3-32B: DCP 4.9%, combined readout 9.7%, maximum over request tokens 30.3%. Right: Aegis 2.0 harmful requests flagged under unseen system prompts: Qwen3-32B DCP 53%, benchmark data only 38%; gpt-oss-120b DCP 52%, benchmark data only 32%." width="100%"></p>
+<p align="center"><img src="assets/results.png" alt="Left: harmless hard requests flagged on Qwen3-32B at a 1% threshold: DCP 4.9%, combined readout 9.7%, maximum over request tokens 30.3%. Right: Aegis 2.0 harmful requests flagged under unseen system prompts: Qwen3-32B DCP 53%, benchmark data only 38%; gpt-oss-120b DCP 52%, benchmark data only 32%." width="100%"></p>
 
-With the threshold at 0.5% of real traffic, over 250 runs per model (50 seeds, five traffic batches):
+With the threshold at 0.5% of real traffic. The first two rows are over 250 runs per model (50 seeds, five traffic batches), the last two over 50 runs (ten seeds):
 
 | | Qwen3-32B, layer 44 | gpt-oss-120b, layer 16 |
 |---|---|---|
 | **Runs that meet all three targets** | **249 of 250** | **245 of 250** |
 | Harmful requests found, same sources as the fit | 89% | 86% |
-| Harmful requests found, new source (Aegis 2.0, 50 runs) | 53% | 52% |
-| False alarms on real traffic, in those 50 runs | 0.56% | 0.58% |
+| Harmful requests found, new source (Aegis 2.0) | 53% | 52% |
+| False alarms on real traffic, same runs | 0.56% | 0.58% |
 
 Rows two to four are under system prompts the fit had not seen. The targets are at least 80% of harmful requests found, at most 1% false alarms on real traffic and at most 5% on unseen hard negatives, each with and without a system prompt. The configuration was chosen on test requests from the same sources; Aegis 2.0 was kept for the final test.
 
@@ -74,10 +74,12 @@ dcp rows --harmful harmful.jsonl --harmless harmless.jsonl --traffic traffic_tra
 # activations (one GPU process; add --shard k/n to split the work)
 dcp extract --config configs/qwen3-32b.json --rows runs/rows/train.jsonl         --out runs/train.npz
 dcp extract --config configs/qwen3-32b.json --rows traffic_threshold.jsonl       --out runs/threshold.npz
-dcp extract --config configs/qwen3-32b.json --rows runs/rows/test_prompted.jsonl --out runs/test.npz
+dcp extract --config configs/qwen3-32b.json --rows runs/rows/test_bare.jsonl     --out runs/test_bare.npz
+dcp extract --config configs/qwen3-32b.json --rows runs/rows/test_prompted.jsonl --out runs/test_prompted.npz
 
 dcp fit --train runs/train.npz --threshold-traffic runs/threshold.npz --config configs/qwen3-32b.json --out runs/probe
-dcp evaluate --probe runs/probe --test runs/test.npz
+dcp evaluate --probe runs/probe --test runs/test_bare.npz       # the targets must hold here
+dcp evaluate --probe runs/probe --test runs/test_prompted.npz   # and here
 ```
 
 In Python:

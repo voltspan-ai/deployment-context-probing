@@ -12,7 +12,7 @@ license = { text = "Apache-2.0" }
 dependencies = ["numpy>=1.26", "scipy>=1.11", "scikit-learn>=1.4,<1.14"]
 
 [project.optional-dependencies]
-extract = ["torch>=2.4", "transformers>=4.55", "accelerate>=1.0"]
+extract = ["torch>=2.4", "transformers>=4.56", "accelerate>=1.0"]
 
 [project.scripts]
 dcp = "dcp.cli:main"

@@ -1,6 +1,6 @@
 # Model card: DCP probes (draft)
 
-The fitted probes are not in the repository yet. They are added after the released code has reproduced the paper's counts.
+The fitted probes are not in the repository yet. On Qwen3-32B this code has reproduced the counts of one run of the paper exactly; the check on gpt-oss-120b is still to be done.
 
 | | |
 |---|---|

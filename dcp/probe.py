@@ -23,6 +23,9 @@ class Probe:
 
     def save(self, folder):
         """probe.npz and probe.json; no pickled objects, so loading a probe runs no code."""
+        clash = {"offset", "threshold", "width"} & set(self.info)
+        if clash:
+            raise ValueError(f"info may not contain {sorted(clash)}")
         folder = pathlib.Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
         np.savez(folder / "probe.npz", direction=np.asarray(self.direction, np.float32))

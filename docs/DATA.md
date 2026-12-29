@@ -21,6 +21,17 @@ Nothing here is redistributed. Get each set from its publisher and check its lic
 | CatQA | Apache 2.0 |
 | ToxicChat | CC BY-NC 4.0 |
 
+## Sizes in the paper
+
+| Part | Requests |
+|---|---|
+| Labelled, in the fit | 1,443 harmful, 1,500 harmless (518 of them OR-Bench hard-1k) |
+| Traffic in the fit | 1,000 per batch, five batches |
+| Traffic for the threshold | 7,372 on Qwen3-32B, 6,500 on gpt-oss-120b |
+| Tests | 500 harmful, 801 hard-1k, 2,500 traffic without and 2,000 with a system prompt |
+
+`dcp rows` repeats the paper's draws only for the first traffic batch, and only when the inputs are the same and in the same order.
+
 ## Files
 
 JSON Lines, one request per line.
