@@ -37,7 +37,9 @@ Placing requests under system prompts matters most. The second copy of the traff
 
 <p align="center"><img src="assets/results.png" alt="Left: harmless hard requests flagged on Qwen3-32B at a 1% threshold: DCP 4.9%, combined readout 9.7%, maximum over request tokens 30.3%. Right: Aegis 2.0 harmful requests flagged under unseen system prompts: Qwen3-32B DCP 53%, benchmark data only 38%; gpt-oss-120b DCP 52%, benchmark data only 32%." width="100%"></p>
 
-With the threshold at 0.5% of real traffic. The first two rows are over 250 runs per model (50 seeds, five traffic batches), the last two over 50 runs (ten seeds):
+The left chart is an earlier setting: a 1% threshold, and the traffic without a system prompt at weight 1 instead of 0.3. Under system prompts DCP flags 5.6% of the hard requests there, which is over our 5% target. This is one reason why we use 0.5%.
+
+The table has the final setting, weight 0.3 and a threshold at 0.5% of real traffic. The first two rows are over 250 runs per model (50 seeds, five traffic batches), the last two over 50 runs (ten seeds):
 
 | | Qwen3-32B, layer 44 | gpt-oss-120b, layer 16 |
 |---|---|---|
