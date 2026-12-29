@@ -1,0 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap");
+:root{--navy:#0b1f33;--volt:#c6f432;--grid:#f4f5f1;--ink:#3d5163;--muted:#5b6a78;--line:#dfe3dd;--quiet:#a9b6c2;--sky:#9fc3e6}
+*{box-sizing:border-box;margin:0}html,body{background:transparent}
+body{font:400 24px/1.4 "Geist","Helvetica Neue",Arial,sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}
+.sheet{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(620px 420px at 0% 0%,rgba(198,244,50,.38),transparent 70%),radial-gradient(760px 520px at 100% 0%,rgba(159,195,230,.55),transparent 70%),var(--grid)}
+.mono{font:500 17px "Geist Mono",Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.card{background:rgba(255,255,255,.66);border:1.5px solid rgba(255,255,255,.95);border-radius:22px;box-shadow:0 16px 44px rgba(11,31,51,.08)}
+h1{font-weight:600;letter-spacing:-.035em;line-height:1.02}h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2}

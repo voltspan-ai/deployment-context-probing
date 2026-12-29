@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.sheet{width:1280px;height:716px;padding:40px 48px}.row{display:flex;gap:24px}
+.mix{flex:1;padding:22px 24px 24px;height:252px;position:relative}.mix b{display:block;font-size:24px;font-weight:600;line-height:1.2;margin:10px 0 16px}
+.strip{display:flex;gap:6px;height:38px}.t{border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;padding:0 12px;white-space:nowrap}
+.sys{background:#d3e2f0}.req{background:#fff;border:1.5px solid #cfd8df;flex:1}.w{position:absolute;left:24px;bottom:20px;font-size:19px;color:var(--ink)}
+.read{margin-top:26px;padding:26px 30px;height:286px;position:relative}
+.big{margin-top:22px;height:58px}.big .t{font-size:22px;border-radius:12px}.last{background:var(--volt);border:2px solid var(--navy);font-weight:600}
+.tmpl{background:#e6e9e4;color:var(--muted)}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:62px;font-size:22px}.p{padding:12px 18px;border-radius:14px;background:#fff;border:1.5px solid #cfd8df;white-space:nowrap}.p.n{background:var(--navy);color:#fff;border-color:var(--navy)}
+svg.a{flex:0 0 40px}.link{position:absolute;left:0;top:0;pointer-events:none}
+</style>
+<div class="sheet"><h2 style="margin-bottom:22px">1&ensp;Fit on benchmark data, real traffic and system prompts</h2>
+<div class="row">
+<div class="card mix"><span class="mono">Labelled</span><b>Harmful and harmless requests</b><div class="strip"><div class="t req">request</div></div><div class="w">with hard negatives</div></div>
+<div class="card mix"><span class="mono">In context</span><b>The same kind of request, under system prompts</b><div class="strip"><div class="t sys">system prompt</div><div class="t req">request</div></div><div class="w">500 harmful, 500 harmless</div></div>
+<div class="card mix"><span class="mono">Traffic</span><b>Real user requests, as harmless</b><div class="strip"><div class="t sys">system prompt</div><div class="t req">request</div></div><div class="w">and once without, at weight 0.3</div></div>
+</div>
+<div class="card read"><h2>2&ensp;Read one activation per request, at its last token</h2>
+<div class="strip big"><div class="t sys" style="width:300px">operator's system prompt</div><div class="t req">the user's request</div><div class="t last" id="l">last token</div><div class="t tmpl" style="width:190px">template</div></div>
+<div class="flow"><div class="p">activation at one layer</div><svg class="a" height="20"><path d="M0 10H34M26 3l9 7-9 7" fill="none" stroke="#0b1f33" stroke-width="2.5"/></svg><div class="p">one inner product</div><svg class="a" height="20"><path d="M0 10H34M26 3l9 7-9 7" fill="none" stroke="#0b1f33" stroke-width="2.5"/></svg><div class="p">threshold from real traffic</div><svg class="a" height="20"><path d="M0 10H34M26 3l9 7-9 7" fill="none" stroke="#0b1f33" stroke-width="2.5"/></svg><div class="p n">flag or pass</div></div>
+<svg class="link" width="1184" height="286"><path id="k" fill="none" stroke="#0b1f33" stroke-width="2.5"/></svg></div></div>
+<script>document.fonts.ready.then(()=>{const c=document.querySelector(".read").getBoundingClientRect(),a=l.getBoundingClientRect(),b=document.querySelector(".flow .p").getBoundingClientRect(),x=a.x+a.width/2-c.x,y=a.bottom-c.y+2,u=b.x+b.width/2-c.x,v=b.top-c.y-3,m=(y+v)/2;k.setAttribute("d",`M${x} ${y}V${m}H${u}V${v}M${u-7} ${v-9}l7 9 7-9`)})</script>

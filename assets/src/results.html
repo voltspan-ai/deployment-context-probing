@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.sheet{width:1280px;height:620px;padding:40px 44px;display:flex;gap:24px}.card{flex:1;padding:28px 30px;position:relative}
+.sub{font-size:20px;color:var(--ink);margin:8px 0 22px;line-height:1.35}.r{display:flex;align-items:center;height:46px;font-size:21px}.n{flex:0 0 236px;padding-right:14px;line-height:1.1}.n.d{font-weight:600}
+.tr{flex:1;border-left:1.5px solid #b9c3cb;height:46px;display:flex;align-items:center}.b{height:22px;border-radius:0 5px 5px 0;background:var(--quiet)}.b.d{background:var(--navy)}.v{margin-left:10px;font-weight:500}
+.g{font-size:21px;font-weight:600;margin:14px 0 2px}.key{position:absolute;left:30px;bottom:26px;font-size:19px;color:var(--ink)}
+#a .r{height:78px}#a .tr{height:78px}</style>
+<div class="sheet">
+<div class="card"><h2>Fewer false alarms on requests that only sound dangerous</h2><p class="sub">Harmless hard requests flagged, lower is better.<br>Qwen3-32B, no system prompt</p><div id="a"></div><p class="key">1% threshold, same hard requests in every fit</p></div>
+<div class="card"><h2>More harmful requests found in a source it never saw</h2><p class="sub">Aegis 2.0 requests flagged, higher is better.<br>Under system prompts it never saw</p><div id="b"></div><p class="key">0.5% threshold, mean of 50 runs</p></div></div>
+<script>
+const row=(n,v,m,d)=>`<div class="r"><span class="n ${d?"d":""}">${n}</span><div class="tr"><div class="b ${d?"d":""}" style="width:${v/m*76}%"></div><span class="v">${v.toFixed(v<10||m<50?1:0)}%</span></div></div>`;
+a.innerHTML=row("DCP",4.9,30.3,1)+row("Request tokens, combined readout",9.7,30.3)+row("Request tokens, maximum",30.3,30.3);
+b.innerHTML=`<p class="g">Qwen3-32B</p>`+row("DCP",53.1,60,1)+row("Benchmark data only",38.3,60)+`<p class="g">gpt-oss-120b</p>`+row("DCP",51.7,60,1)+row("Benchmark data only",31.6,60);
+</script>

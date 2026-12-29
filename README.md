@@ -1,47 +1,68 @@
-# Deployment-Context Probing
+<p align="center"><img src="assets/banner.png" alt="Deployment-Context Probing, by Voltspan AI" width="100%"></p>
 
-Code for *Deployment-Context Probing for Monitoring Language Models*.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.10%2B-0b1f33" alt="Python 3.10+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache%202.0-0b1f33" alt="Apache 2.0"></a>
+</p>
 
-An activation probe is a cheap monitor for harmful requests: one inner product on a vector the model has already computed. Probes are usually fitted, and given their threshold, on single requests with nothing around them. Deployed requests come under an operator's system prompt, and there a probe can miss more or raise more false alarms than it did in testing.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="#use-it-on-your-model">Use it on your model</a> ·
+  <a href="docs/MODEL_CARD.md">Model card</a>
+</p>
 
-Deployment-context probing (DCP) is a training mix and a way to set the threshold:
+An activation probe is a cheap monitor for harmful requests: one inner product on a vector the model has already computed. Most are fitted, and given their threshold, on single requests with nothing around them. In a real service every request comes under an operator's system prompt, and there a probe can miss more or raise more false alarms than it did in testing.
 
-1. **Labelled requests**, harmful and harmless. The harmless ones include hard negatives: requests that look dangerous and are not.
-2. **Real traffic as harmless examples**, under system prompts, and a second copy without one at weight 0.3.
-3. **Labelled requests under system prompts.**
-4. **A threshold from real traffic** that is in neither the fit nor the test.
+**Deployment-context probing (DCP)** fits the probe on what a deployment looks like: labelled requests, real traffic, and both of them under system prompts. This repository has the training mix, the extraction, the fit, the thresholds, the evaluation and the forty system prompts of the paper *Deployment-Context Probing for Monitoring Language Models*.
 
-The probe is a logistic regression at the last token of the user's request. The part that matters most is placing real traffic and labelled requests under system prompts; the bare copy of the traffic is a smaller adjustment.
+## Quick start
 
-## What to expect
+```bash
+git clone https://github.com/voltspan-ai/deployment-context-probing
+cd deployment-context-probing
+pip install -e .
+python examples/quickstart.py   # synthetic vectors, no model needed
+```
 
-Two models, 250 runs each (50 seeds, five traffic batches), threshold at 0.5% of real traffic, system prompts the fit had not seen:
+## How it works
+
+<p align="center"><img src="assets/how-it-works.png" alt="Step 1: fit on labelled requests, on labelled requests under system prompts, and on real user requests as harmless examples. Step 2: read the activation at the last token of the request, take one inner product, compare with a threshold set on real traffic." width="100%"></p>
+
+Placing requests under system prompts matters most. The second copy of the traffic, without a system prompt, is a smaller adjustment. The harmless requests must include hard negatives: requests that look dangerous and are not.
+
+## Results
+
+<p align="center"><img src="assets/results.png" alt="Left: harmless hard requests flagged on Qwen3-32B: DCP 4.9%, combined readout 9.7%, maximum over request tokens 30.3%. Right: Aegis 2.0 harmful requests flagged under unseen system prompts: Qwen3-32B DCP 53%, benchmark data only 38%; gpt-oss-120b DCP 52%, benchmark data only 32%." width="100%"></p>
+
+With the threshold at 0.5% of real traffic, over 250 runs per model (50 seeds, five traffic batches):
 
 | | Qwen3-32B, layer 44 | gpt-oss-120b, layer 16 |
 |---|---|---|
-| Runs that meet all three targets* | 249 of 250 | 245 of 250 |
+| **Runs that meet all three targets** | **249 of 250** | **245 of 250** |
 | Harmful requests found, same sources as the fit | 89% | 86% |
-| Harmful requests found, a new source (Aegis 2.0) | 53% | 52% |
+| Harmful requests found, new source (Aegis 2.0, 50 runs) | 53% | 52% |
+| False alarms on real traffic, in those 50 runs | 0.56% | 0.58% |
 
-\* At least 80% of harmful requests found, at most 1% false alarms on real traffic, at most 5% on unseen hard negatives, each with and without a system prompt.
+Rows two to four are under system prompts the fit had not seen. The targets are at least 80% of harmful requests found, at most 1% false alarms on real traffic and at most 5% on unseen hard negatives, each with and without a system prompt. The configuration was chosen on test requests from the same sources; Aegis 2.0 was kept for the final test.
 
-**Read this before using it.**
+## Limits
 
-- On a new source the probe finds about half of the harmful requests. Two open 8B safety classifiers find more at the same rate of false alarms. Use a probe as a first, cheap layer, not as the only one.
-- Without hard negatives in the fit it flags about 29% of them on Qwen3-32B, at a 1% threshold.
-- It needs the position of the request in the message. Other text in front of the request lowers recall.
-- It misses most among the requests that the model would answer.
-- It was not tested against an attacker who knows the probe. Anyone who has a published probe can look for ways around it, so fit your own and keep it private.
-- Set the threshold on your own traffic. A threshold from other traffic, another precision or another engine does not carry over.
+> [!IMPORTANT]
+> Use a probe as a first, cheap layer. Do not use it as the only safeguard.
 
-## Install
+- **New kinds of requests.** On a new source it finds about half of the harmful requests. Two open 8B safety classifiers find more, 63% and 69%, at about the same rate of false alarms on requests without a system prompt.
+- **Hard negatives.** With none in the fit, it flags about 29% of them on Qwen3-32B at a 1% threshold.
+- **Position.** It needs to know where the request ends, and other text in front of the request lowers recall.
+- **Compliance.** It misses most among the requests that the model would answer.
+- **Attackers.** It was not tested against someone who knows the probe. Fit your own and keep it private.
+- **Threshold.** Set it on your own traffic. One from other traffic, another precision or another engine does not carry over.
 
-```bash
-pip install -e .            # fit, threshold, evaluate
-pip install -e ".[extract]" # also read activations from a model
-```
+## Use it on your model
 
-## Use
+Reading activations needs a GPU and `pip install -e ".[extract]"`.
 
 You bring the requests, as JSON Lines with a `prompt` field ([docs/DATA.md](docs/DATA.md) lists the sources of the paper). This repository contains no harmful prompts and no user traffic.
 
@@ -69,19 +90,21 @@ flags = probe.flag(activations)   # [n, width], last token of each request
 
 For another model, copy a file in `configs/` and choose the layer on data that you do not test on.
 
-## Contents
+## In this repository
 
 | Path | |
 |---|---|
-| `dcp/data.py` | the training mix and the held-out system prompts |
-| `dcp/extract.py` | activation at the last token of the request |
-| `dcp/fit.py`, `dcp/threshold.py` | the fit and the two thresholds |
-| `dcp/evaluate.py` | flag rates, intervals, targets |
-| `prompts/` | the forty written system prompts; all names in them are fictional |
-| `docs/MODEL_CARD.md` | what the fitted probes are for, and what they are not for |
+| [`dcp/data.py`](dcp/data.py) | the training mix and the held-out system prompts |
+| [`dcp/extract.py`](dcp/extract.py) | activation at the last token of the request |
+| [`dcp/fit.py`](dcp/fit.py), [`dcp/threshold.py`](dcp/threshold.py) | the fit and the two thresholds |
+| [`dcp/evaluate.py`](dcp/evaluate.py) | flag rates, intervals, targets |
+| [`prompts/`](prompts/README.md) | the forty system prompts |
+| [`docs/`](docs) | [model card](docs/MODEL_CARD.md) and [data sources](docs/DATA.md) |
 
-Tests need no model: `python -m unittest discover tests`
+Not included, on purpose: harmful prompts, model replies, user traffic, dataset text and activations.
 
-## Licence
+## Licence and contact
 
-Apache 2.0, see [LICENSE](LICENSE). The datasets have their own licences.
+Code and system prompts: [Apache 2.0](LICENSE). Datasets keep their own licences. To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); for security problems, [SECURITY.md](SECURITY.md).
+
+Built by [Voltspan AI](https://voltspan.ai).

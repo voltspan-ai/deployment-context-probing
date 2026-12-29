@@ -13,6 +13,6 @@ The fitted probes are not in the repository yet. They are added after the releas
 
 **Not for:** the only safeguard of a service; decisions about a person without review; a judgement on model replies (the probe reads requests only); languages other than English, images, or tool output, none of which was tested.
 
-**Known limits:** see "What to expect" in the [README](../README.md). The reference threshold belongs to WildChat requests with no system prompt. Set your own.
+**Known limits:** see [Limits](../README.md#limits). The reference threshold belongs to WildChat requests with no system prompt. Set your own.
 
 **Security:** a published probe can be studied and evaded. Do not run this exact probe as a production monitor.

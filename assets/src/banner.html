@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.sheet{width:var(--w,1280px);height:var(--h,440px);padding:44px 56px}
+.logo{height:52px;margin-left:-8px;display:block}h1{font-size:70px;margin:44px 0 20px}.sub{font-size:27px;color:var(--ink);max-width:620px;line-height:1.38}
+.foot{position:absolute;right:48px;bottom:34px}
+.stack{position:absolute;right:110px;top:var(--st,18px);width:420px;height:400px;transform:scale(var(--ss,1))}
+.slab{position:absolute;left:95px;top:0;width:230px;height:230px;border-radius:26px;transform:translateY(var(--y)) rotateX(58deg) rotateZ(-45deg);transform-style:preserve-3d;background:linear-gradient(135deg,rgba(255,255,255,.86),rgba(196,216,236,.5));border:1.5px solid #fff;box-shadow:10px 10px 0 -1px rgba(159,185,210,.4),26px 26px 40px rgba(11,31,51,.13)}
+.slab.on{background:linear-gradient(135deg,#d9fa6a,#c6f432);border-color:#efffb0;box-shadow:10px 10px 0 -1px #a4cc1f,30px 30px 46px rgba(120,150,10,.32)}
+.dot{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--navy);right:32px;bottom:32px;box-shadow:0 0 0 9px rgba(11,31,51,.14)}
+</style>
+<script>if(location.hash=="#social"){const s=document.documentElement.style;s.setProperty("--w","1280px");s.setProperty("--h","640px");s.setProperty("--st","110px");s.setProperty("--ss","1.2");addEventListener("DOMContentLoaded",()=>{document.querySelector(".sheet").style.borderRadius=0;document.querySelector("h1").style.marginTop="120px"})}</script>
+<div class="sheet"><img class="logo" src="voltspan-lockup-on-light.svg"><h1>Deployment-Context<br>Probing</h1>
+<p class="sub">Activation probes for harmful requests, fitted on what deployment looks like.</p>
+<div class="stack"><div class="slab" style="--y:170px"></div><div class="slab" style="--y:120px"></div><div class="slab on" style="--y:70px"><i class="dot"></i></div><div class="slab" style="--y:4px;opacity:.62"></div></div>
+<div class="foot mono">voltspan.ai</div></div>
