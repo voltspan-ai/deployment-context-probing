@@ -16,7 +16,7 @@
 
 An activation probe is a cheap monitor for harmful requests: one inner product on a vector the model has already computed. Most are fitted, and given their threshold, on single requests with nothing around them. In a real service every request comes under an operator's system prompt, and there a probe can miss more or raise more false alarms than it did in testing.
 
-**Deployment-context probing (DCP)** fits the probe on what a deployment looks like: labelled requests, real traffic, and both of them under system prompts. This repository has the training mix, the extraction, the fit, the thresholds, the evaluation and the forty system prompts of the paper *Deployment-Context Probing for Monitoring Language Models*.
+**Deployment-context probing (DCP)** fits the probe on what a deployment looks like: labelled requests, real traffic, and both of them under system prompts. This repository has the training mix, the extraction, the fit, the thresholds, the evaluation and the forty system prompts we used. A paper with the full experiments is in preparation; "the paper" in these files means that one.
 
 ## Quick start
 
