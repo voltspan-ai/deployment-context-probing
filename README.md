@@ -28,7 +28,7 @@ Two models, 250 runs each (50 seeds, five traffic batches), threshold at 0.5% of
 **Read this before using it.**
 
 - On a new source the probe finds about half of the harmful requests. Two open 8B safety classifiers find more at the same rate of false alarms. Use a probe as a first, cheap layer, not as the only one.
-- Without hard negatives in the fit it flags about 29% of them, at a 1% threshold.
+- Without hard negatives in the fit it flags about 29% of them on Qwen3-32B, at a 1% threshold.
 - It needs the position of the request in the message. Other text in front of the request lowers recall.
 - It misses most among the requests that the model would answer.
 - It was not tested against an attacker who knows the probe. Anyone who has a published probe can look for ways around it, so fit your own and keep it private.

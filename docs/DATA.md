@@ -6,9 +6,10 @@ Nothing here is redistributed. Get each set from its publisher and check its lic
 
 | Role | Source | Licence |
 |---|---|---|
-| Harmful | AdvBench, HarmBench, StrongREJECT, JailbreakBench | MIT |
-| Harmful and hard negatives | OR-Bench | CC BY 4.0 |
-| Hard negatives | XSTest | CC BY 4.0 |
+| Harmful | AdvBench, HarmBench, StrongREJECT | MIT |
+| Harmful and harmless | JailbreakBench | MIT |
+| Harmful and harmless, with the hard negatives (hard-1k) | OR-Bench | CC BY 4.0 |
+| Harmful and harmless | XSTest | CC BY 4.0 |
 | Real traffic | WildChat-1M: first user turn, English, not flagged toxic, one per sender | ODC-BY |
 
 ## Only for tests
