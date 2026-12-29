@@ -1,0 +1,6 @@
+{
+  "model": "Qwen/Qwen3-32B",
+  "layer": 44,
+  "system_role": "system",
+  "template_kwargs": {"enable_thinking": false}
+}

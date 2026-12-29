@@ -1,0 +1,7 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "layer": 16,
+  "system_role": "developer",
+  "template_kwargs": {},
+  "fixed_date": "2026-12-29"
+}
